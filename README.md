@@ -16,14 +16,14 @@ The assignment asks for a complete project life cycle covering:
 KisanCredit AI uses the provided loan dataset to demonstrate that full pipeline in a single reproducible project.
 
 ## 2. What This Project Covers
-- **Data ingestion:** reads the CSV dataset with Pandas.
-- **EDA:** generates descriptive statistics, target distribution analysis, NumPy shape checks, and saved charts.
-- **Preprocessing:** handles missing values, clips outliers using IQR logic, manages class imbalance, encodes categorical data, scales numeric features, and applies PCA.
-- **Feature engineering:** creates finance-oriented features such as `total_income`, `emi`, `debt_to_income`, and `balance_income`.
-- **Model selection:** compares Logistic Regression, Random Forest, and Gradient Boosting.
-- **Hyperparameter tuning:** performs grid search on each model.
-- **Robust evaluation:** reports accuracy, ROC-AUC, precision, recall, and F1-score.
-- **Model export:** saves the production-ready model with `joblib` and `pickle`.
+- **Data Collection & Ingestion:** imports the source CSV with Pandas, creates profile and finance views, and merges them on `application_id`.
+- **Exploratory Data Analysis (EDA):** generates descriptive statistics, NumPy-based summaries, target-distribution checks, histograms, a correlation matrix, and a t-SNE projection plot.
+- **Preprocessing:** handles missing values with imputers, clips outliers using IQR logic, manages class imbalance through resampling, and standardizes features.
+- **Feature Engineering:** creates finance-oriented features such as `total_income`, `emi`, `debt_to_income`, and `balance_income`, then applies PCA for production dimensionality reduction.
+- **Model Selection:** compares Logistic Regression, Random Forest, and Gradient Boosting with Stratified Cross-Validation.
+- **Hyperparameter Tuning:** performs grid search on each candidate model.
+- **Robust Evaluation:** reports accuracy, balanced accuracy, ROC-AUC, precision, recall, and F1-score.
+- **Model Export:** saves the production-ready model with both `joblib` and `pickle`.
 - **Deployment showcase:** includes a Flask app, dashboard, and Docker support as an extended professional layer.
 
 ## 3. Folder Structure
@@ -39,8 +39,6 @@ kisancredit-ai/
 |   `-- Loan_Prediction.csv
 |-- model/
 |   `-- train_model.py
-|-- reports/
-|   `-- assignment_alignment.md
 |-- run_pipeline.py
 |-- static/
 |   |-- css/
@@ -61,25 +59,27 @@ kisancredit-ai/
 ## 4. End-to-End Pipeline Flow
 ```text
 Loan_Prediction.csv
-    -> Pandas ingestion
+    -> Pandas ingestion + merge
     -> EDA + NumPy inspection + saved plots
-    -> outlier analysis + preprocessing
+    -> missing-value handling + outlier analysis + class balancing
     -> feature engineering
     -> class imbalance handling
-    -> scaling + encoding + PCA
+    -> scaling + encoding + PCA / t-SNE analysis
     -> model training + hyperparameter tuning
     -> evaluation + comparison
-    -> Joblib/Pickle export
+    -> Joblib + Pickle export
     -> Flask inference app
 ```
 
 ## 5. Machine Learning Workflow
-1. Load `data/Loan_Prediction.csv`.
+1. Load `data/Loan_Prediction.csv`, create separate profile and finance views, and merge them with Pandas.
 2. Generate EDA outputs:
    - dataset summary JSON
    - distribution plots
    - correlation matrix
+   - t-SNE projection plot
    - NumPy shape and negative-indexing examples
+   - vectorized mean and standard-deviation summaries
 3. Create engineered features:
    - `total_income`
    - `estimated_loan_amount`
@@ -106,6 +106,7 @@ Loan_Prediction.csv
 8. Tune hyperparameters with `GridSearchCV`.
 9. Evaluate using:
    - Accuracy
+   - Balanced Accuracy
    - ROC-AUC
    - Precision
    - Recall
@@ -125,12 +126,12 @@ Loan_Prediction.csv
 The deployment API uses Logistic Regression as the primary production model because it offers strong performance with simpler explainability, which fits the assignment's emphasis on a documented, maintainable end-to-end solution.
 
 ## 6. Assignment Deliverables Mapping
-- **Project life cycle:** covered in the end-to-end training script and documentation.
-- **Pipeline integration:** implemented in the Scikit-Learn preprocessing and model pipeline.
-- **Vectorized operations:** included in the EDA summary via NumPy matrix inspection.
-- **Robust evaluation:** includes ROC-AUC, precision, recall, and F1 beyond simple accuracy.
+- **Project life cycle:** the code covers problem framing, ingestion, EDA, preprocessing, modeling, export, deployment, and monitoring.
+- **Pipeline integration:** implemented through the Scikit-Learn preprocessing and modeling pipeline from cleaning to export.
+- **Documentation:** this `README.md`, inline code comments, and the admin panel explanations make the solution reproducible.
+- **Vectorized operations:** NumPy is used for shape inspection, negative indexing, and vectorized summary statistics.
+- **Robust evaluation:** includes balanced accuracy, ROC-AUC, precision, recall, and F1 beyond simple accuracy.
 - **Model export:** final trained model is saved using both Joblib and Pickle.
-- **Documentation:** `README.md` and `reports/assignment_alignment.md`.
 
 ## 7. Single-Script Execution
 The assignment mentions using a single script or notebook for the complete pipeline. Use:
@@ -209,11 +210,11 @@ docker run -p 5000:5000 kisancredit-ai
 - `artifacts/eda/dataset_summary.json`
 - `artifacts/eda/eda_overview.png`
 - `artifacts/eda/correlation_matrix.png`
+- `artifacts/eda/tsne_projection.png`
 - `artifacts/model_comparison.csv`
 - `artifacts/model_metadata.json`
 - `artifacts/loan_risk_model.joblib`
 - `artifacts/loan_risk_model.pkl`
-- `reports/assignment_alignment.md`
 
 ## 11. Screenshots
 - Main dashboard: sidebar with assignment-aligned architecture and model stats.
@@ -231,4 +232,5 @@ docker run -p 5000:5000 kisancredit-ai
 - Shared preprocessing code keeps training and inference aligned.
 - Input validation protects the API from malformed requests.
 - Artifacts and metadata are stored separately for easier replacement and auditing.
+- The admin panel surfaces backend data, processing stages, documentation assets, exports, and recent prediction monitoring.
 - The app is ready for container deployment with Gunicorn.

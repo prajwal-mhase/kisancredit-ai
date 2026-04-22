@@ -1,9 +1,10 @@
 {
   "shape": {
     "rows": 12367,
-    "columns": 8
+    "columns": 9
   },
   "missing_values": {
+    "application_id": 0,
     "age": 0,
     "income": 0,
     "assets": 0,
@@ -87,5 +88,21 @@
       1,
       1
     ]
+  },
+  "vectorized_operations": {
+    "feature_means": {
+      "age": 42.49,
+      "income": 90571.59,
+      "assets": 525485.72,
+      "credit_score": 699.1,
+      "debt_to_income_ratio": 0.3
+    },
+    "feature_std": {
+      "age": 12.97,
+      "income": 34028.72,
+      "assets": 273219.24,
+      "credit_score": 115.07,
+      "debt_to_income_ratio": 0.11
+    }
   }
 }

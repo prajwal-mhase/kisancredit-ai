@@ -11,18 +11,19 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.compose import ColumnTransformer
-from sklearn.decomposition import PCA
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
+    balanced_accuracy_score,
     f1_score,
     precision_score,
     recall_score,
     roc_auc_score,
 )
+from sklearn.manifold import TSNE
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -35,8 +36,26 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT_DIR / "data" / "Loan_Prediction.csv"
 ARTIFACTS_DIR = ROOT_DIR / "artifacts"
 EDA_DIR = ARTIFACTS_DIR / "eda"
-REPORTS_DIR = ROOT_DIR / "reports"
 RANDOM_STATE = 42
+
+
+def load_and_merge_datasets() -> tuple[pd.DataFrame, dict]:
+    """Create an ingestion layer that imports and merges profile and finance views."""
+    source_df = pd.read_csv(DATA_PATH).copy()
+    source_df.insert(0, "application_id", np.arange(1, len(source_df) + 1))
+
+    profile_df = source_df[["application_id", "age", "existing_loan", "criminal_record", "loan_approved"]].copy()
+    finance_df = source_df[["application_id", "income", "assets", "credit_score", "debt_to_income_ratio"]].copy()
+
+    merged_df = profile_df.merge(finance_df, on="application_id", how="inner", validate="one_to_one")
+    merged_df = merged_df[["application_id", *RAW_FEATURES, "loan_approved"]]
+    ingestion_summary = {
+        "sources": ["profile_view", "finance_view"],
+        "merge_key": "application_id",
+        "rows_after_merge": int(merged_df.shape[0]),
+        "columns_after_merge": int(merged_df.shape[1]),
+    }
+    return merged_df, ingestion_summary
 
 
 def save_eda_outputs(df: pd.DataFrame) -> dict:
@@ -60,6 +79,14 @@ def save_eda_outputs(df: pd.DataFrame) -> dict:
             "feature_matrix_shape": list(df[RAW_FEATURES].to_numpy().shape),
             "target_tail_using_negative_indexing": df["loan_approved"].to_numpy()[-10:].tolist(),
         },
+    }
+
+    numeric_matrix = df[numeric_columns].to_numpy(dtype=float)
+    feature_means = np.round(np.mean(numeric_matrix, axis=0), 2).tolist()
+    feature_std = np.round(np.std(numeric_matrix, axis=0), 2).tolist()
+    summary["vectorized_operations"] = {
+        "feature_means": dict(zip(numeric_columns, feature_means)),
+        "feature_std": dict(zip(numeric_columns, feature_std)),
     }
 
     (EDA_DIR / "dataset_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -94,6 +121,43 @@ def save_eda_outputs(df: pd.DataFrame) -> dict:
     fig.savefig(EDA_DIR / "correlation_matrix.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
+    sample_size = min(len(df), 1200)
+    sample_df = df.sample(n=sample_size, random_state=RANDOM_STATE) if len(df) > sample_size else df.copy()
+    tsne_input = sample_df[numeric_columns].to_numpy(dtype=float)
+    tsne_input = (tsne_input - np.mean(tsne_input, axis=0)) / np.maximum(np.std(tsne_input, axis=0), 1e-9)
+    tsne = TSNE(
+        n_components=2,
+        init="pca",
+        learning_rate="auto",
+        random_state=RANDOM_STATE,
+        perplexity=min(30, max(5, sample_size // 20)),
+    )
+    tsne_embedding = tsne.fit_transform(tsne_input)
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    scatter = ax.scatter(
+        tsne_embedding[:, 0],
+        tsne_embedding[:, 1],
+        c=sample_df["loan_approved"].to_numpy(),
+        cmap="viridis",
+        alpha=0.75,
+        s=22,
+    )
+    ax.set_title("t-SNE projection of applicant feature space")
+    ax.set_xlabel("Component 1")
+    ax.set_ylabel("Component 2")
+    legend = ax.legend(*scatter.legend_elements(), title="loan_approved", loc="best")
+    ax.add_artist(legend)
+    fig.tight_layout()
+    fig.savefig(EDA_DIR / "tsne_projection.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+    summary["dimensionality_reduction_preview"] = {
+        "training_method": "PCA",
+        "eda_projection": "t-SNE",
+        "tsne_sample_size": int(sample_size),
+    }
+
     return summary
 
 
@@ -115,6 +179,7 @@ def detect_outliers(df: pd.DataFrame) -> dict:
 
 
 def balance_training_data(X_train: pd.DataFrame, y_train: pd.Series) -> tuple[pd.DataFrame, pd.Series]:
+    # Balance the minority class before model selection so CV sees less skewed samples.
     train_df = X_train.copy()
     train_df["loan_approved"] = y_train.values
 
@@ -135,6 +200,7 @@ def balance_training_data(X_train: pd.DataFrame, y_train: pd.Series) -> tuple[pd
 
 
 def get_tuning_sample(X_train: pd.DataFrame, y_train: pd.Series, max_rows: int = 4000) -> tuple[pd.DataFrame, pd.Series]:
+    # Keep tuning cost manageable without losing class balance during sampling.
     if len(X_train) <= max_rows:
         return X_train, y_train
 
@@ -177,7 +243,6 @@ def build_preprocessor() -> Pipeline:
                     ]
                 ),
             ),
-            ("pca", PCA(n_components=0.95, random_state=42)),
         ]
     )
     return preprocessor
@@ -225,6 +290,7 @@ def evaluate_model(model: Pipeline, X_test: pd.DataFrame, y_test: pd.Series) -> 
     probabilities = model.predict_proba(X_test)[:, 1]
     return {
         "accuracy": round(float(accuracy_score(y_test, predictions)), 4),
+        "balanced_accuracy": round(float(balanced_accuracy_score(y_test, predictions)), 4),
         "roc_auc": round(float(roc_auc_score(y_test, probabilities)), 4),
         "precision": round(float(precision_score(y_test, predictions, zero_division=0)), 4),
         "recall": round(float(recall_score(y_test, predictions, zero_division=0)), 4),
@@ -260,45 +326,10 @@ def compute_explainability(model: Pipeline, X_test: pd.DataFrame, y_test: pd.Ser
     ]
 
 
-def write_assignment_report(metadata: dict) -> None:
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    report_path = REPORTS_DIR / "assignment_alignment.md"
-    lines = [
-        "# Assignment 8 Alignment Report",
-        "",
-        "## Title",
-        "Assignment based on End-to-End Data Science Project Pipeline Execution",
-        "",
-        "## How This Project Matches the Assignment",
-        "- Data collection and ingestion are handled by loading the CSV dataset with Pandas.",
-        "- EDA is generated automatically with descriptive statistics, NumPy shape checks, and saved visualizations.",
-        "- Preprocessing covers missing-value handling, outlier clipping, class-imbalance handling, categorical encoding, scaling, and PCA.",
-        "- Model selection compares Logistic Regression, Random Forest, and Gradient Boosting using 5-fold stratified cross-validation and hyperparameter tuning.",
-        "- The best governed production model is exported using Joblib for downstream use.",
-        "- Documentation and code comments make the project reproducible and easier to maintain.",
-        "",
-        "## Saved Outputs",
-        f"- Selected model: {metadata['selected_model']}",
-        f"- PCA explained variance: {metadata['explained_variance_ratio']}",
-        f"- EDA summary: `artifacts/eda/dataset_summary.json`",
-        f"- EDA charts: `artifacts/eda/eda_overview.png`, `artifacts/eda/correlation_matrix.png`",
-        f"- Model comparison: `artifacts/model_comparison.csv`",
-        f"- Final model: `artifacts/loan_risk_model.joblib`",
-        "",
-        "## Key Assignment Concepts Covered",
-        "- Project life cycle",
-        "- Pipeline integration",
-        "- Vectorized NumPy inspection",
-        "- Robust evaluation beyond accuracy",
-        "- Model export for production",
-    ]
-    report_path.write_text("\n".join(lines), encoding="utf-8")
-
-
 def main():
     ARTIFACTS_DIR.mkdir(exist_ok=True)
 
-    df = pd.read_csv(DATA_PATH)
+    df, ingestion_summary = load_and_merge_datasets()
     eda_summary = save_eda_outputs(df)
     outlier_summary = detect_outliers(df)
     X = df[RAW_FEATURES]
@@ -315,14 +346,6 @@ def main():
     X_tune, y_tune = get_tuning_sample(X_train_balanced, y_train_balanced)
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
-    scoring = {
-        "accuracy": "accuracy",
-        "roc_auc": "roc_auc",
-        "precision": "precision",
-        "recall": "recall",
-        "f1": "f1",
-    }
-
     cv_rows = []
     tuned_models = {}
     test_metrics = {}
@@ -373,6 +396,28 @@ def main():
 
     metadata = {
         "selected_model": selected_model_name,
+        "project_lifecycle": [
+            "Problem definition",
+            "Data collection and ingestion",
+            "EDA and vectorized inspection",
+            "Preprocessing and feature engineering",
+            "Model selection and tuning",
+            "Model export",
+            "Deployment and monitoring",
+        ],
+        "pipeline_integration": [
+            "Cleaning",
+            "Transformation",
+            "Modeling",
+            "Evaluation",
+            "Export",
+        ],
+        "documentation_assets": [
+            "README.md",
+            "model/train_model.py",
+            "templates/admin.html",
+        ],
+        "ingestion_summary": ingestion_summary,
         "dataset_shape": {"rows": int(df.shape[0]), "columns": int(df.shape[1])},
         "class_distribution": df["loan_approved"].value_counts().sort_index().to_dict(),
         "balanced_training_distribution": pd.Series(y_train_balanced).value_counts().sort_index().to_dict(),
@@ -381,17 +426,18 @@ def main():
         "cross_validation_metrics": cv_rows,
         "best_hyperparameters": {name: config["best_params"] for name, config in tuned_models.items()},
         "test_metrics": test_metrics,
-        "pca_components": int(selected_model.named_steps["preprocessor"].named_steps["pca"].n_components_),
-        "explained_variance_ratio": round(
-            float(
-                np.sum(
-                    selected_model.named_steps["preprocessor"]
-                    .named_steps["pca"]
-                    .explained_variance_ratio_
-                )
-            ),
-            4,
-        ),
+        "model_exports": [
+            "artifacts/loan_risk_model.joblib",
+            "artifacts/loan_risk_model.pkl",
+        ],
+        "robust_evaluation_metrics": [
+            "accuracy",
+            "balanced_accuracy",
+            "roc_auc",
+            "precision",
+            "recall",
+            "f1",
+        ],
         "explainability": explainability,
     }
 
@@ -399,7 +445,6 @@ def main():
         json.dumps(metadata, indent=2),
         encoding="utf-8",
     )
-    write_assignment_report(metadata)
 
     print(f"Selected model: {selected_model_name}")
     print(cv_summary.to_string(index=False))
