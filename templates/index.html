@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KisanCredit AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="ambient-stage" aria-hidden="true">
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="orb orb-three"></div>
+        <div class="grid-haze"></div>
+        <div class="grain"></div>
+    </div>
+
+    <div class="page-shell">
+        <aside class="sidebar card tilt-card reveal-card">
+            <div class="sidebar-top">
+                <p class="eyebrow">Farmer Finance Intelligence</p>
+                <h1>KisanCredit AI</h1>
+                <p class="muted">A next-generation agricultural lending cockpit blending machine learning, risk governance, and live underwriting signals.</p>
+            </div>
+
+            <div class="stat-grid">
+                <div class="mini-stat glass">
+                    <span>Champion Model</span>
+                    <strong>{{ metadata.selected_model }}</strong>
+                </div>
+                <div class="mini-stat glass">
+                    <span>Training Rows</span>
+                    <strong>{{ metadata.dataset_shape.rows }}</strong>
+                </div>
+                <div class="mini-stat glass">
+                    <span>PCA Variance</span>
+                    <strong>{{ (metadata.explained_variance_ratio * 100) | round(1) }}%</strong>
+                </div>
+            </div>
+
+            <div class="architecture glass">
+                <div class="section-head">
+                    <h3>Architecture Flow</h3>
+                    <span class="pulse-dot"></span>
+                </div>
+                <p>Dashboard Interface</p>
+                <p class="arrow">↓</p>
+                <p>Flask Intelligence API</p>
+                <p class="arrow">↓</p>
+                <p>Preprocessing + PCA Layer</p>
+                <p class="arrow">↓</p>
+                <p>Risk Decision Engine</p>
+            </div>
+        </aside>
+
+        <main class="content">
+            <section class="hero card tilt-card reveal-card">
+                <div class="hero-copy">
+                    <p class="eyebrow">Real-Time Decision Support</p>
+                    <h2>Assess agricultural loan approval risk with cinematic clarity</h2>
+                    <p class="muted">This dashboard transforms applicant attributes into approval probabilities, risk segmentation, and feature-level decision context in one motion-rich view.</p>
+                </div>
+
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="halo-ring ring-a"></div>
+                    <div class="halo-ring ring-b"></div>
+                    <div class="hero-chip">Underwriting Pulse</div>
+                    <div class="hero-float-card">
+                        <span>Live Risk Engine</span>
+                        <strong>Online</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="workspace">
+                <form id="loan-form" class="card form-card tilt-card reveal-card">
+                    <div class="section-head">
+                        <h3>Applicant Inputs</h3>
+                        <span class="section-tag">Interactive Form</span>
+                    </div>
+
+                    <div class="form-grid">
+                        <label class="field glass">
+                            <span>Age</span>
+                            <input type="number" name="age" min="18" max="100" value="42" required>
+                        </label>
+                        <label class="field glass">
+                            <span>Annual Income</span>
+                            <input type="number" name="income" min="0" step="0.01" value="85000" required>
+                        </label>
+                        <label class="field glass">
+                            <span>Assets Value</span>
+                            <input type="number" name="assets" min="0" step="0.01" value="300000" required>
+                        </label>
+                        <label class="field glass">
+                            <span>Credit Score</span>
+                            <input type="number" name="credit_score" min="300" max="900" value="720" required>
+                        </label>
+                        <label class="field glass">
+                            <span>Debt to Income Ratio</span>
+                            <input type="number" name="debt_to_income_ratio" min="0" max="1" step="0.01" value="0.28" required>
+                        </label>
+                        <label class="field glass">
+                            <span>Existing Loan</span>
+                            <select name="existing_loan" required>
+                                <option value="0" selected>No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </label>
+                        <label class="field glass field-wide">
+                            <span>Criminal Record</span>
+                            <select name="criminal_record" required>
+                                <option value="0" selected>No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <button id="submit-button" type="submit">
+                        <span>Run Risk Assessment</span>
+                        <span class="button-shine"></span>
+                    </button>
+                    <p id="form-message" class="form-message"></p>
+                </form>
+
+                <section class="card results-card tilt-card reveal-card">
+                    <div class="results-header">
+                        <div>
+                            <p class="eyebrow">Prediction Result</p>
+                            <h3 id="decision-title">Waiting for assessment</h3>
+                        </div>
+                        <span id="risk-badge" class="badge neutral">No result</span>
+                    </div>
+
+                    <div class="radar-panel glass" aria-hidden="true">
+                        <div class="radar-core"></div>
+                        <div class="radar-sweep"></div>
+                    </div>
+
+                    <div class="meter-group">
+                        <div class="meter-card glass">
+                            <div class="meter-label">
+                                <span>Approval Probability</span>
+                                <strong id="approval-value">0%</strong>
+                            </div>
+                            <div class="meter-track">
+                                <div id="approval-bar" class="meter-fill approval"></div>
+                            </div>
+                        </div>
+                        <div class="meter-card glass">
+                            <div class="meter-label">
+                                <span>Risk Probability</span>
+                                <strong id="risk-value">0%</strong>
+                            </div>
+                            <div class="meter-track">
+                                <div id="risk-bar" class="meter-fill risk"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="details-grid">
+                        <div class="detail-card glass">
+                            <span>Model</span>
+                            <strong id="model-name">{{ metadata.selected_model }}</strong>
+                        </div>
+                        <div class="detail-card glass">
+                            <span>Action</span>
+                            <strong id="action-text">Awaiting input</strong>
+                        </div>
+                    </div>
+
+                    <div class="drivers glass">
+                        <div class="section-head">
+                            <h4>Top Risk Drivers</h4>
+                            <span class="section-tag">Explainability</span>
+                        </div>
+                        <ul id="drivers-list">
+                            <li>Run a prediction to view model explainability.</li>
+                        </ul>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

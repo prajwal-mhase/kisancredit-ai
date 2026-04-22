@@ -1,0 +1,4 @@
+model,accuracy_mean,roc_auc_mean,precision_mean,recall_mean,f1_mean,best_cv_roc_auc
+Gradient Boosting,0.981,0.9992,0.8634,0.9893,0.9221,0.999
+Random Forest,0.9814,0.9987,0.8754,0.9751,0.9226,0.9993
+Logistic Regression,0.9677,0.9974,0.7863,0.9822,0.8734,0.9957
