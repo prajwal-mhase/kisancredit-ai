@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KisanCredit AI Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="page-backdrop" aria-hidden="true">
+        <div class="backdrop-gradient gradient-one"></div>
+        <div class="backdrop-gradient gradient-two"></div>
+        <div class="backdrop-gradient gradient-three"></div>
+        <div class="scan-grid"></div>
+        <div class="noise-layer"></div>
+    </div>
+
+    <div class="page-shell admin-shell">
+        <header class="admin-topbar panel reveal-up">
+            <div>
+                <p class="eyebrow">Administration Console</p>
+                <h1>KisanCredit AI Admin Panel</h1>
+                <p class="hero-text">
+                    Monitor the deployed model, dataset profile, processing stages, and recent prediction checks from
+                    one operational dashboard.
+                </p>
+            </div>
+            <div class="admin-topbar-actions">
+                <a class="ghost-link" href="/">Open Main Dashboard</a>
+            </div>
+        </header>
+
+        <main class="admin-grid">
+            <section class="panel admin-overview reveal-up delay-1">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">System Overview</p>
+                        <h2>Deployment Status</h2>
+                    </div>
+                </div>
+
+                <div class="admin-metric-grid">
+                    <div class="metric-card panel-accent">
+                        <span>Selected Model</span>
+                        <strong id="admin-model">{{ health.model }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Dataset Rows</span>
+                        <strong id="admin-dataset-rows">{{ metadata.dataset_shape.rows }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Dataset Columns</span>
+                        <strong id="admin-dataset-columns">{{ metadata.dataset_shape.columns }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Recent Predictions</span>
+                        <strong id="admin-recent-count">{{ health.recent_prediction_count }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Artifact Entries</span>
+                        <strong id="admin-artifact-count">{{ health.artifact_count }}</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Service Health</span>
+                        <strong id="admin-health-badge">{{ health.status | upper }}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel admin-performance reveal-up delay-2">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Model Performance</p>
+                        <h2>Evaluation Metrics</h2>
+                    </div>
+                </div>
+
+                <div class="drivers-card admin-table-card">
+                    <div class="metrics-table">
+                        {% set scores = metadata.test_metrics.get(metadata.selected_model, {}) %}
+                        <div class="metrics-row highlight-row">
+                            <strong>{{ metadata.selected_model }}</strong>
+                            <span>Accuracy {{ scores.get('accuracy', 'N/A') }}</span>
+                            <span>Balanced Accuracy {{ scores.get('balanced_accuracy', 'N/A') }}</span>
+                            <span>ROC-AUC {{ scores.get('roc_auc', 'N/A') }}</span>
+                            <span>Precision {{ scores.get('precision', 'N/A') }}</span>
+                            <span>Recall {{ scores.get('recall', 'N/A') }}</span>
+                            <span>F1 {{ scores.get('f1', 'N/A') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel admin-recent reveal-up delay-3">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Monitoring</p>
+                        <h2>Recent Checked Predictions</h2>
+                    </div>
+                </div>
+
+                <div id="recent-predictions" class="recent-list">
+                    {% if recent_predictions %}
+                    {% for item in recent_predictions %}
+                    <article class="recent-card">
+                        <div class="recent-card-head">
+                            <strong>Prediction #{{ item.id }}</strong>
+                            <span>{{ item.checked_at }}</span>
+                        </div>
+                        <p>Approval {{ (item.prediction.approval_probability * 100) | round(1) }}% | Risk {{
+                            item.prediction.risk_category }}</p>
+                        <p>Action: {{ item.prediction.recommended_action }}</p>
+                        <p class="recent-payload">Inputs: {{ item.inputs }}</p>
+                    </article>
+                    {% endfor %}
+                    {% else %}
+                    <article class="recent-card empty-card">
+                        <strong>No predictions yet</strong>
+                        <p>Recent assessed applications will appear here after users run checks from the main dashboard.
+                        </p>
+                    </article>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+
+</html>

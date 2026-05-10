@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+from collections import deque
+from datetime import datetime, timezone
+from itertools import count
+
+from flask import Flask, jsonify, render_template, request
+
+from utils.predictor import LoanRiskPredictor
+from utils.preprocessing import RAW_FEATURES, get_model_features, validate_payload
+
+
+app = Flask(__name__)
+predictor = LoanRiskPredictor()
+recent_predictions = deque(maxlen=12)
+prediction_counter = count(1)
+
+
+def get_processing_overview() -> list[dict[str, object]]:
+    metadata = predictor.metadata
+    feature_map = get_model_features()
+    return [
+        {
+            "stage": "Data Collection & Ingestion",
+            "details": f"Imports source data with Pandas and merges profile and finance views using {metadata.get('ingestion_summary', {}).get('merge_key', 'application_id')}.",
+        },
+        {
+            "stage": "Exploratory Data Analysis (EDA)",
+            "details": "Uses NumPy summaries and saved visualizations to inspect distributions, class balance, and feature behavior.",
+        },
+        {
+            "stage": "Preprocessing",
+            "details": "Handles missing values, clips outliers with IQR logic, and balances the training split before model selection.",
+        },
+        {
+            "stage": "Feature engineering",
+            "details": "Builds derived financial indicators, categorical bands, and applies PCA for production dimensionality reduction.",
+        },
+        {
+            "stage": "Model Selection",
+            "details": f"Compares multiple models with cross-validation and hyperparameter tuning across {len(feature_map['numeric'])} numeric and {len(feature_map['categorical'])} categorical features.",
+        },
+        {
+            "stage": "Model Export",
+            "details": "Exports the final production model for deployment using Joblib artifacts.",
+        },
+        {
+            "stage": "Deployment & Monitoring",
+            "details": f"Scores live applications with the deployed {metadata.get('selected_model', 'model')} classifier and records recent prediction checks for monitoring.",
+        },
+    ]
+
+
+def build_admin_context() -> dict[str, object]:
+    metadata = predictor.metadata
+    recent_items = list(reversed(recent_predictions))
+    return {
+        "metadata": metadata,
+        "health": {
+            "status": "ok",
+            "model": metadata.get("selected_model", "unknown"),
+            "artifact_count": len(metadata),
+            "recent_prediction_count": len(recent_predictions),
+        },
+        "processing_overview": get_processing_overview(),
+        "feature_summary": {
+            "raw_inputs": RAW_FEATURES,
+            "engineered_numeric": get_model_features()["numeric"],
+            "engineered_categorical": get_model_features()["categorical"],
+        },
+        "recent_predictions": recent_items,
+    }
+
+
+@app.route("/", methods=["GET"])
+def index():
+    return render_template("index.html")
+
+
+@app.route("/admin", methods=["GET"])
+def admin():
+    return render_template("admin.html", **build_admin_context())
+
+
+@app.route("/admin/data", methods=["GET"])
+def admin_data():
+    return jsonify(build_admin_context())
+
+
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "model": predictor.metadata.get("selected_model", "unknown")})
+
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    payload = request.get_json(silent=True) or {}
+    validation = validate_payload(payload)
+
+    if not validation.is_valid:
+        return jsonify({"status": "error", "errors": validation.errors}), 400
+
+    prediction = predictor.predict(validation.cleaned_payload)
+    recent_predictions.append(
+        {
+            "id": next(prediction_counter),
+            "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "inputs": validation.cleaned_payload,
+            "prediction": prediction,
+        }
+    )
+    return jsonify({"status": "success", "prediction": prediction})
+
+
+@app.errorhandler(404)
+def not_found(_error):
+    return jsonify({"status": "error", "message": "Endpoint not found."}), 404
+
+
+@app.errorhandler(500)
+def internal_error(_error):
+    return jsonify({"status": "error", "message": "Internal server error."}), 500
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)

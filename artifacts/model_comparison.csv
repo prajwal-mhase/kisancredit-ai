@@ -1,0 +1,2 @@
+model,accuracy_mean,roc_auc_mean,precision_mean,recall_mean,f1_mean,best_cv_roc_auc
+Logistic Regression,0.9871,1.0,0.8978,1.0,0.9461,0.9997

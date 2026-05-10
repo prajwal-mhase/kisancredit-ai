@@ -1,0 +1,224 @@
+{
+  "selected_model": "Logistic Regression",
+  "ingestion_summary": {
+    "sources": [
+      "profile_view",
+      "finance_view"
+    ],
+    "merge_key": "application_id",
+    "rows_after_merge": 12367,
+    "columns_after_merge": 9
+  },
+  "dataset_shape": {
+    "rows": 12367,
+    "columns": 9
+  },
+  "class_distribution": {
+    "0": 10960,
+    "1": 1407
+  },
+  "balanced_training_distribution": {
+    "0": 8767,
+    "1": 8767
+  },
+  "eda_summary": {
+    "shape": {
+      "rows": 12367,
+      "columns": 9
+    },
+    "missing_values": {
+      "application_id": 0,
+      "age": 0,
+      "income": 0,
+      "assets": 0,
+      "credit_score": 0,
+      "debt_to_income_ratio": 0,
+      "existing_loan": 0,
+      "criminal_record": 0,
+      "loan_approved": 0
+    },
+    "target_distribution": {
+      "0": 10960,
+      "1": 1407
+    },
+    "descriptive_statistics": {
+      "age": {
+        "count": 12367.0,
+        "mean": 42.49,
+        "std": 12.97,
+        "min": 20.0,
+        "25%": 32.0,
+        "50%": 42.49,
+        "75%": 53.0,
+        "max": 65.0
+      },
+      "income": {
+        "count": 12367.0,
+        "mean": 90571.59,
+        "std": 34030.1,
+        "min": 30006.0,
+        "25%": 61478.0,
+        "50%": 90571.59,
+        "75%": 119635.0,
+        "max": 149976.0
+      },
+      "assets": {
+        "count": 12367.0,
+        "mean": 525485.72,
+        "std": 273230.29,
+        "min": 50013.0,
+        "25%": 291596.0,
+        "50%": 525485.72,
+        "75%": 761670.5,
+        "max": 999984.0
+      },
+      "credit_score": {
+        "count": 12367.0,
+        "mean": 699.1,
+        "std": 115.08,
+        "min": 500.0,
+        "25%": 601.0,
+        "50%": 699.1,
+        "75%": 799.0,
+        "max": 900.0
+      },
+      "debt_to_income_ratio": {
+        "count": 12367.0,
+        "mean": 0.3,
+        "std": 0.11,
+        "min": 0.1,
+        "25%": 0.2,
+        "50%": 0.3,
+        "75%": 0.4,
+        "max": 0.5
+      }
+    },
+    "numpy_snapshot": {
+      "feature_matrix_ndim": 2,
+      "feature_matrix_shape": [
+        12367,
+        7
+      ],
+      "target_tail_using_negative_indexing": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    "vectorized_operations": {
+      "feature_means": {
+        "age": 42.49,
+        "income": 90571.59,
+        "assets": 525485.72,
+        "credit_score": 699.1,
+        "debt_to_income_ratio": 0.3
+      },
+      "feature_std": {
+        "age": 12.97,
+        "income": 34028.72,
+        "assets": 273219.24,
+        "credit_score": 115.07,
+        "debt_to_income_ratio": 0.11
+      }
+    },
+    "dimensionality_reduction_preview": {
+      "training_method": "PCA",
+      "eda_projection": "t-SNE",
+      "tsne_sample_size": 1200
+    }
+  },
+  "outlier_summary": {
+    "age": {
+      "lower_bound": 0.5,
+      "upper_bound": 84.5,
+      "outlier_count": 0
+    },
+    "income": {
+      "lower_bound": -25757.5,
+      "upper_bound": 206870.5,
+      "outlier_count": 0
+    },
+    "assets": {
+      "lower_bound": -413515.75,
+      "upper_bound": 1466782.25,
+      "outlier_count": 0
+    },
+    "credit_score": {
+      "lower_bound": 304.0,
+      "upper_bound": 1096.0,
+      "outlier_count": 0
+    },
+    "debt_to_income_ratio": {
+      "lower_bound": -0.1,
+      "upper_bound": 0.7,
+      "outlier_count": 0
+    }
+  },
+  "cross_validation_metrics": [
+    {
+      "model": "Logistic Regression",
+      "accuracy_mean": 0.9871,
+      "roc_auc_mean": 1.0,
+      "precision_mean": 0.8978,
+      "recall_mean": 1.0,
+      "f1_mean": 0.9461,
+      "best_cv_roc_auc": 0.9997
+    }
+  ],
+  "best_hyperparameters": {
+    "Logistic Regression": {
+      "classifier__C": 1.5,
+      "classifier__solver": "lbfgs"
+    }
+  },
+  "test_metrics": {
+    "Logistic Regression": {
+      "accuracy": 0.9871,
+      "balanced_accuracy": 0.9927,
+      "roc_auc": 1.0,
+      "precision": 0.8978,
+      "recall": 1.0,
+      "f1": 0.9461
+    }
+  },
+  "model_exports": [
+    "artifacts/loan_risk_model.joblib"
+  ],
+  "explainability": [
+    {
+      "feature": "credit_score",
+      "importance": 0.1487
+    },
+    {
+      "feature": "criminal_record",
+      "importance": 0.1468
+    },
+    {
+      "feature": "debt_to_income_ratio",
+      "importance": 0.1246
+    },
+    {
+      "feature": "age",
+      "importance": 0.0
+    },
+    {
+      "feature": "assets",
+      "importance": 0.0
+    },
+    {
+      "feature": "income",
+      "importance": 0.0
+    },
+    {
+      "feature": "existing_loan",
+      "importance": -0.0
+    }
+  ]
+}

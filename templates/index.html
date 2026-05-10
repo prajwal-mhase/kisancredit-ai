@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KisanCredit AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="page-backdrop" aria-hidden="true">
+        <div class="backdrop-gradient gradient-one"></div>
+        <div class="backdrop-gradient gradient-two"></div>
+        <div class="backdrop-gradient gradient-three"></div>
+        <div class="scan-grid"></div>
+        <div class="noise-layer"></div>
+    </div>
+
+    <div class="page-shell">
+        <header class="hero-panel panel reveal-up">
+            <div class="hero-copy hero-copy-wide">
+                <p class="eyebrow">Agricultural Credit Intelligence</p>
+                <h1>KisanCredit AI</h1>
+                <p class="hero-text">
+                    Professional loan assessment for agricultural lending with instant approval probability,
+                    clear risk classification, and action-oriented decision support.
+                </p>
+
+                <div class="hero-highlights">
+                    <div class="highlight-pill">Fast assessment</div>
+                    <div class="highlight-pill">Clear decision output</div>
+                    <div class="highlight-pill">Professional workflow</div>
+                </div>
+
+                <div class="hero-actions">
+                    <a class="ghost-link" href="/admin">Open Admin Panel</a>
+                </div>
+            </div>
+
+            <div class="hero-orbit" aria-hidden="true">
+                <div class="orbit-ring orbit-ring-lg"></div>
+                <div class="orbit-ring orbit-ring-md"></div>
+                <div class="orbit-ring orbit-ring-sm"></div>
+                <div class="signal-dot signal-a"></div>
+                <div class="signal-dot signal-b"></div>
+                <div class="signal-dot signal-c"></div>
+                <div class="signal-core">
+                    <span>Decision Engine</span>
+                    <strong>Active</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="form-panel panel reveal-up delay-2">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Application Intake</p>
+                        <h2>Applicant Inputs</h2>
+                    </div>
+                    <span class="section-tag">Required Data</span>
+                </div>
+
+                <form id="loan-form">
+                    <div class="form-grid">
+                        <label class="field">
+                            <span>Age</span>
+                            <input type="number" name="age" min="18" max="100" value="42" required>
+                        </label>
+                        <label class="field">
+                            <span>Annual Income</span>
+                            <input type="number" name="income" min="0" step="0.01" value="85000" required>
+                        </label>
+                        <label class="field">
+                            <span>Assets Value</span>
+                            <input type="number" name="assets" min="0" step="0.01" value="300000" required>
+                        </label>
+                        <label class="field">
+                            <span>Credit Score</span>
+                            <input type="number" name="credit_score" min="300" max="900" value="720" required>
+                        </label>
+                        <label class="field">
+                            <span>Debt to Income Ratio</span>
+                            <input type="number" name="debt_to_income_ratio" min="0" max="1" step="0.01" value="0.28" required>
+                        </label>
+                        <label class="field">
+                            <span>Existing Loan</span>
+                            <select name="existing_loan" required>
+                                <option value="0" selected>No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </label>
+                        <label class="field field-wide">
+                            <span>Criminal Record</span>
+                            <select name="criminal_record" required>
+                                <option value="0" selected>No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <button id="submit-button" type="submit">
+                        <span>Assess Application</span>
+                        <span class="button-glow"></span>
+                    </button>
+                    <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="results-panel panel reveal-up delay-3">
+                <div class="section-head">
+                    <div>
+                        <p class="eyebrow">Decision Center</p>
+                        <h2 id="decision-title">Waiting for assessment</h2>
+                    </div>
+                    <span id="risk-badge" class="badge neutral">No result</span>
+                </div>
+
+                <div class="decision-visual" aria-hidden="true">
+                    <div class="decision-radar"></div>
+                    <div class="decision-radar radar-inner"></div>
+                    <div class="decision-beam"></div>
+                    <div class="decision-node"></div>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <span>Approval Probability</span>
+                        <strong id="approval-value">0%</strong>
+                        <div class="meter-track">
+                            <div id="approval-bar" class="meter-fill approval"></div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <span>Risk Probability</span>
+                        <strong id="risk-value">0%</strong>
+                        <div class="meter-track">
+                            <div id="risk-bar" class="meter-fill risk"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="decision-card">
+                    <span>Recommended Action</span>
+                    <strong id="action-text">Awaiting input</strong>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
