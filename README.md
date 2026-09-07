@@ -1,4 +1,4 @@
-# KisanCredit AI - Assignment 8 End-to-End Data Science Project
+# Credit AI - Data Science Project
 
 ## 1. Assignment Overview
 This project is aligned to **Applied Data Science Laboratory - Practical No. 08: Assignment based on End-to-End Data Science Project Pipeline Execution** from `ADS_Lab_Ass_08.pdf`.
@@ -13,7 +13,7 @@ The assignment asks for a complete project life cycle covering:
 - model export
 - documentation for reproducibility
 
-KisanCredit AI uses the provided loan dataset to demonstrate that full pipeline in a single reproducible project.
+Credit AI uses the provided loan dataset to demonstrate that full pipeline in a single reproducible project.
 
 ## 2. What This Project Covers
 - **Data Collection & Ingestion:** imports the source CSV with Pandas, creates profile and finance views, and merges them on `application_id`.
@@ -28,7 +28,7 @@ KisanCredit AI uses the provided loan dataset to demonstrate that full pipeline 
 
 ## 3. Folder Structure
 ```text
-kisancredit-ai/
+Credit-ai/
 |-- app.py
 |-- artifacts/
 |   |-- loan_risk_model.joblib
@@ -202,8 +202,8 @@ If you only want to launch the already-trained project included in this folder, 
 
 ### Docker
 ```bash
-docker build -t kisancredit-ai .
-docker run -p 5000:5000 kisancredit-ai
+docker build -t Credit-ai .
+docker run -p 5000:5000 Credit-ai
 ```
 
 ## 10. Important Outputs
