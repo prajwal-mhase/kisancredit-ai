@@ -40,11 +40,12 @@ Credit-ai/
 |-- model/
 |   `-- train_model.py
 |-- run_pipeline.py
-|-- static/
-|   |-- css/
-|   |   `-- style.css
-|   `-- js/
-|       `-- app.js
+|-- public/
+|   `-- static/
+|       |-- css/
+|       |   `-- style.css
+|       `-- js/
+|           `-- app.js
 |-- templates/
 |   `-- index.html
 |-- utils/
@@ -206,6 +207,17 @@ docker build -t Credit-ai .
 docker run -p 5000:5000 Credit-ai
 ```
 
+### Vercel
+The repository includes `vercel.json`, `.python-version`, and a supported Flask `app.py` entry point.
+Deploy with the Vercel CLI or connect the repository in the Vercel dashboard:
+
+```bash
+vercel login
+vercel deploy --prod
+```
+
+Vercel serves the frontend assets from `public/static/` and installs the pinned packages from `requirements.txt`.
+
 ## 10. Important Outputs
 - `artifacts/eda/dataset_summary.json`
 - `artifacts/eda/eda_overview.png`
@@ -224,6 +236,7 @@ docker run -p 5000:5000 Credit-ai
 ## 12. Deployment Guide
 - Build the image with the provided `Dockerfile`.
 - Push the image to a registry if needed.
+- For Vercel, deploy the repository root with `vercel deploy --prod`.
 - Run behind a reverse proxy or a managed container service.
 - Set health checks against `GET /health`.
 - Retrain the model by rerunning `python run_pipeline.py` whenever the dataset changes.

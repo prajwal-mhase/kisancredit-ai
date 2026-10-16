@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KisanCredit AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Credit AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
     <div class="page-backdrop" aria-hidden="true">
@@ -18,20 +18,24 @@
     <div class="page-shell">
         <header class="hero-panel panel reveal-up">
             <div class="hero-copy hero-copy-wide">
-                <p class="eyebrow">Agricultural Credit Intelligence</p>
-                <h1>KisanCredit AI</h1>
+                <div class="product-kicker">
+                    <span class="brand-mark" aria-hidden="true">CA</span>
+                    <p class="eyebrow">Credit Intelligence</p>
+                </div>
+                <h1>Credit AI</h1>
                 <p class="hero-text">
-                    Professional loan assessment for agricultural lending with instant approval probability,
+                    Assess any consumer loan application with instant approval probability,
                     clear risk classification, and action-oriented decision support.
                 </p>
 
                 <div class="hero-highlights">
-                    <div class="highlight-pill">Fast assessment</div>
-                    <div class="highlight-pill">Clear decision output</div>
-                    <div class="highlight-pill">Professional workflow</div>
+                    <div class="highlight-pill">Instant assessment</div>
+                    <div class="highlight-pill">Transparent risk signals</div>
+                    <div class="highlight-pill">Informed lending decisions</div>
                 </div>
 
                 <div class="hero-actions">
+                    <span class="service-status"><span></span> Model service online</span>
                     <a class="ghost-link" href="/admin">Open Admin Panel</a>
                 </div>
             </div>
@@ -71,7 +75,7 @@
                             <input type="number" name="income" min="0" step="0.01" value="85000" required>
                         </label>
                         <label class="field">
-                            <span>Assets Value</span>
+                            <span>Total Assets</span>
                             <input type="number" name="assets" min="0" step="0.01" value="300000" required>
                         </label>
                         <label class="field">
@@ -83,14 +87,14 @@
                             <input type="number" name="debt_to_income_ratio" min="0" max="1" step="0.01" value="0.28" required>
                         </label>
                         <label class="field">
-                            <span>Existing Loan</span>
+                            <span>Existing Loans</span>
                             <select name="existing_loan" required>
                                 <option value="0" selected>No</option>
                                 <option value="1">Yes</option>
                             </select>
                         </label>
                         <label class="field field-wide">
-                            <span>Criminal Record</span>
+                            <span>Criminal History</span>
                             <select name="criminal_record" required>
                                 <option value="0" selected>No</option>
                                 <option value="1">Yes</option>
@@ -103,6 +107,7 @@
                         <span class="button-glow"></span>
                     </button>
                     <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+                    <p class="form-note">This tool provides a model-based risk signal to support review; it is not a final lending decision.</p>
                 </form>
             </section>
 
@@ -147,6 +152,6 @@
         </main>
     </div>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="/static/js/app.js"></script>
 </body>
 </html>

@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Dict
 
 import joblib
 import pandas as pd
 
 from utils.preprocessing import RAW_FEATURES
-
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 ARTIFACTS_DIR = BASE_DIR / "artifacts"
@@ -21,7 +19,7 @@ class LoanRiskPredictor:
         self.model = joblib.load(model_path)
         self.metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
 
-    def predict(self, payload: Dict[str, float]) -> Dict[str, object]:
+    def predict(self, payload: dict[str, float]) -> dict[str, object]:
         input_frame = pd.DataFrame([[payload[field] for field in RAW_FEATURES]], columns=RAW_FEATURES)
         approval_probability = float(self.model.predict_proba(input_frame)[0][1])
         risk_probability = 1.0 - approval_probability

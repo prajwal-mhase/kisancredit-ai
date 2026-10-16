@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from collections import deque
 from datetime import datetime, timezone
 from itertools import count
@@ -9,8 +10,8 @@ from flask import Flask, jsonify, render_template, request
 from utils.predictor import LoanRiskPredictor
 from utils.preprocessing import RAW_FEATURES, get_model_features, validate_payload
 
-
-app = Flask(__name__)
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 predictor = LoanRiskPredictor()
 recent_predictions = deque(maxlen=12)
 prediction_counter = count(1)
@@ -59,7 +60,7 @@ def build_admin_context() -> dict[str, object]:
         "health": {
             "status": "ok",
             "model": metadata.get("selected_model", "unknown"),
-            "artifact_count": len(metadata),
+            "artifact_count": len(metadata.get("model_exports", [])),
             "recent_prediction_count": len(recent_predictions),
         },
         "processing_overview": get_processing_overview(),
@@ -100,7 +101,10 @@ def health():
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    payload = request.get_json(silent=True) or {}
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"status": "error", "message": "Request body must be a JSON object."}), 400
+
     validation = validate_payload(payload)
 
     if not validation.is_valid:
@@ -118,6 +122,18 @@ def predict():
     return jsonify({"status": "success", "prediction": prediction})
 
 
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self'; style-src 'self'; "
+        "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+    )
+    return response
+
+
 @app.errorhandler(404)
 def not_found(_error):
     return jsonify({"status": "error", "message": "Endpoint not found."}), 404
@@ -129,4 +145,8 @@ def internal_error(_error):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(
+        host=os.getenv("HOST", "0.0.0.0"),
+        port=int(os.getenv("PORT", "5000")),
+        debug=False,
+    )

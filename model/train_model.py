@@ -5,16 +5,15 @@ import pickle
 from pathlib import Path
 
 import joblib
-import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
+from sklearn.manifold import TSNE
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
@@ -23,14 +22,17 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.manifold import TSNE
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils import resample
 
-from utils.preprocessing import FeatureEngineer, OutlierClipper, RAW_FEATURES, get_model_features
-
+from utils.preprocessing import (
+    RAW_FEATURES,
+    FeatureEngineer,
+    OutlierClipper,
+    get_model_features,
+)
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT_DIR / "data" / "Loan_Prediction.csv"

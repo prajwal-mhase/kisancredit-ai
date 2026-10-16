@@ -1,5 +1,7 @@
 .venv
 __pycache__
+.ruff_cache
+.vercel
 *.pyc
 artifacts/*.csv
 README_assets

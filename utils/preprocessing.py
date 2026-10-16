@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List
 
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
-
-RAW_FEATURES: List[str] = [
+RAW_FEATURES: list[str] = [
     "age",
     "income",
     "assets",
@@ -22,8 +20,8 @@ RAW_FEATURES: List[str] = [
 @dataclass(frozen=True)
 class ValidationResult:
     is_valid: bool
-    cleaned_payload: Dict[str, float]
-    errors: Dict[str, str]
+    cleaned_payload: dict[str, float]
+    errors: dict[str, str]
 
 
 class OutlierClipper(BaseEstimator, TransformerMixin):
@@ -31,7 +29,7 @@ class OutlierClipper(BaseEstimator, TransformerMixin):
 
     def __init__(self, factor: float = 1.5):
         self.factor = factor
-        self.bounds_: Dict[str, tuple[float, float]] = {}
+        self.bounds_: dict[str, tuple[float, float]] = {}
 
     def fit(self, X, y=None):
         df = pd.DataFrame(X).copy()
@@ -118,7 +116,7 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
         return df
 
 
-def get_model_features() -> Dict[str, List[str]]:
+def get_model_features() -> dict[str, list[str]]:
     return {
         "numeric": [
             "age",
@@ -144,9 +142,9 @@ def get_model_features() -> Dict[str, List[str]]:
     }
 
 
-def validate_payload(payload: Dict[str, object]) -> ValidationResult:
-    errors: Dict[str, str] = {}
-    cleaned_payload: Dict[str, float] = {}
+def validate_payload(payload: dict[str, object]) -> ValidationResult:
+    errors: dict[str, str] = {}
+    cleaned_payload: dict[str, float] = {}
 
     ranges = {
         "age": (18, 100),
