@@ -1,21 +1,6 @@
 # Credit AI - Data Science Project
 
-## 1. Assignment Overview
-This project is aligned to **Applied Data Science Laboratory - Practical No. 08: Assignment based on End-to-End Data Science Project Pipeline Execution** from `ADS_Lab_Ass_08.pdf`.
-
-The assignment asks for a complete project life cycle covering:
-- data collection and ingestion
-- exploratory data analysis
-- preprocessing and feature engineering
-- dimensionality reduction
-- model comparison with cross-validation
-- hyperparameter tuning
-- model export
-- documentation for reproducibility
-
-Credit AI uses the provided loan dataset to demonstrate that full pipeline in a single reproducible project.
-
-## 2. What This Project Covers
+## What This Project Covers
 - **Data Collection & Ingestion:** imports the source CSV with Pandas, creates profile and finance views, and merges them on `application_id`.
 - **Exploratory Data Analysis (EDA):** generates descriptive statistics, NumPy-based summaries, target-distribution checks, histograms, a correlation matrix, and a t-SNE projection plot.
 - **Preprocessing:** handles missing values with imputers, clips outliers using IQR logic, manages class imbalance through resampling, and standardizes features.
@@ -26,7 +11,7 @@ Credit AI uses the provided loan dataset to demonstrate that full pipeline in a 
 - **Model Export:** saves the production-ready model with both `joblib` and `pickle`.
 - **Deployment showcase:** includes a Flask app, dashboard, and Docker support as an extended professional layer.
 
-## 3. Folder Structure
+## Folder Structure
 ```text
 Credit-ai/
 |-- app.py
@@ -57,7 +42,7 @@ Credit-ai/
 `-- README.md
 ```
 
-## 4. End-to-End Pipeline Flow
+## End-to-End Pipeline Flow
 ```text
 Loan_Prediction.csv
     -> Pandas ingestion + merge
@@ -72,7 +57,7 @@ Loan_Prediction.csv
     -> Flask inference app
 ```
 
-## 5. Machine Learning Workflow
+## Machine Learning Workflow
 1. Load `data/Loan_Prediction.csv`, create separate profile and finance views, and merge them with Pandas.
 2. Generate EDA outputs:
    - dataset summary JSON
@@ -126,7 +111,7 @@ Loan_Prediction.csv
 
 The deployment API uses Logistic Regression as the primary production model because it offers strong performance with simpler explainability, which fits the assignment's emphasis on a documented, maintainable end-to-end solution.
 
-## 6. Assignment Deliverables Mapping
+## Assignment Deliverables Mapping
 - **Project life cycle:** the code covers problem framing, ingestion, EDA, preprocessing, modeling, export, deployment, and monitoring.
 - **Pipeline integration:** implemented through the Scikit-Learn preprocessing and modeling pipeline from cleaning to export.
 - **Documentation:** this `README.md`, inline code comments, and the admin panel explanations make the solution reproducible.
@@ -134,7 +119,7 @@ The deployment API uses Logistic Regression as the primary production model beca
 - **Robust evaluation:** includes balanced accuracy, ROC-AUC, precision, recall, and F1 beyond simple accuracy.
 - **Model export:** final trained model is saved using both Joblib and Pickle.
 
-## 7. Single-Script Execution
+## Single-Script Execution
 The assignment mentions using a single script or notebook for the complete pipeline. Use:
 
 ```bash
@@ -143,7 +128,7 @@ python run_pipeline.py
 
 This executes the full flow from ingestion to model export.
 
-## 8. API Usage
+## API Usage
 ### `POST /predict`
 Request body:
 ```json
@@ -178,7 +163,7 @@ Response body:
 }
 ```
 
-## 9. Setup Instructions
+## Setup Instructions
 ### Local
 ```bash
 python -m venv .venv
@@ -201,24 +186,7 @@ python .\app.py
 
 If you only want to launch the already-trained project included in this folder, you can skip the retraining step and run `python .\app.py`.
 
-### Docker
-```bash
-docker build -t Credit-ai .
-docker run -p 5000:5000 Credit-ai
-```
-
-### Vercel
-The repository includes `vercel.json`, `.python-version`, and a supported Flask `app.py` entry point.
-Deploy with the Vercel CLI or connect the repository in the Vercel dashboard:
-
-```bash
-vercel login
-vercel deploy --prod
-```
-
-Vercel serves the frontend assets from `public/static/` and installs the pinned packages from `requirements.txt`.
-
-## 10. Important Outputs
+## Important Outputs
 - `artifacts/eda/dataset_summary.json`
 - `artifacts/eda/eda_overview.png`
 - `artifacts/eda/correlation_matrix.png`
@@ -227,23 +195,3 @@ Vercel serves the frontend assets from `public/static/` and installs the pinned 
 - `artifacts/model_metadata.json`
 - `artifacts/loan_risk_model.joblib`
 - `artifacts/loan_risk_model.pkl`
-
-## 11. Screenshots
-- Main dashboard: sidebar with assignment-aligned architecture and model stats.
-- Prediction state: approval and risk progress bars, recommendation summary, and explainability drivers.
-- EDA outputs: histogram dashboard and correlation heatmap saved under `artifacts/eda/`.
-
-## 12. Deployment Guide
-- Build the image with the provided `Dockerfile`.
-- Push the image to a registry if needed.
-- For Vercel, deploy the repository root with `vercel deploy --prod`.
-- Run behind a reverse proxy or a managed container service.
-- Set health checks against `GET /health`.
-- Retrain the model by rerunning `python run_pipeline.py` whenever the dataset changes.
-
-## 13. Notes on Scalability and Reliability
-- Shared preprocessing code keeps training and inference aligned.
-- Input validation protects the API from malformed requests.
-- Artifacts and metadata are stored separately for easier replacement and auditing.
-- The admin panel surfaces backend data, processing stages, documentation assets, exports, and recent prediction monitoring.
-- The app is ready for container deployment with Gunicorn.
